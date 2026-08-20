@@ -123,3 +123,52 @@ html, body { background: var(--color-bg); color: var(--color-text); font-family:
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .state-error .error-title { color: var(--color-error); font-weight: 600; font-size: 1.1rem; }
+
+/* ── Pagination ──────────────────────────────────────────────── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.pagination-info { color: var(--color-text-muted); font-size: 0.9rem; }
+.pagination-controls { display: flex; align-items: center; gap: 12px; }
+.pagination-button {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 8px 14px;
+  transition: background var(--transition), border-color var(--transition), opacity var(--transition);
+}
+.pagination-button:hover:not(:disabled) {
+  background: var(--color-primary-dim);
+  border-color: var(--color-primary);
+}
+.pagination-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.pagination-current {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 64px;
+  text-align: center;
+}
+.product-grid.is-loading { opacity: 0.62; transition: opacity var(--transition); }
+.page-loading { color: var(--color-text-muted); font-size: 0.85rem; margin-top: 12px; text-align: center; }
+.inline-error { color: var(--color-error); font-size: 0.85rem; margin: -12px 0 16px; }
+
+@media (max-width: 640px) {
+  .pagination { align-items: stretch; flex-direction: column; }
+  .pagination-controls { justify-content: space-between; }
+}
