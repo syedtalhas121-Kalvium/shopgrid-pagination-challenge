@@ -1,42 +1,57 @@
 import React, { useEffect, useState } from 'react';
 import ProductCard from '../components/ProductCard';
+import Pagination from '../components/Pagination';
 
-// THE BROKEN FRONTEND
-// - Fetches ALL products from /api/products on mount
-// - Renders every product card in one flat list
-// - No page state, no pagination UI, no onPageChange handlers
+const PAGE_SIZE = 20;
+
 export default function Products() {
+  const [page, setPage] = useState(1);
   const [products, setProducts] = useState([]);
+  const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchProducts() {
+      setLoading(true);
+      setError(null);
+
       try {
-        const res = await fetch('/api/products');
+        const res = await fetch(`/api/products?page=${page}&limit=${PAGE_SIZE}`, {
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         const json = await res.json();
         setProducts(json.data);
+        setPagination(json.pagination);
       } catch (err) {
-        setError(err.message);
+        if (err.name !== 'AbortError') {
+          setError(err.message);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchProducts();
-  }, []);
+    return () => controller.abort();
+  }, [page]);
 
-  if (loading) {
+  if (loading && !pagination) {
     return (
       <div className="state-loading">
         <div className="spinner" />
-        <span>Loading all products…</span>
+        <span>Loading products…</span>
       </div>
     );
   }
 
-  if (error) {
+  if (error && !pagination) {
     return (
       <div className="state-error">
         <span className="error-title">Failed to load products</span>
@@ -49,14 +64,32 @@ export default function Products() {
     <div className="products-page">
       <div className="products-header">
         <h1 className="products-title">All Products</h1>
-        <span className="products-count">Showing all {products.length} products</span>
+        {pagination && (
+          <span className="products-count">
+            {pagination.total.toLocaleString()} products found
+          </span>
+        )}
       </div>
 
-      <div className="product-grid">
+      {error && (
+        <div className="inline-error" role="alert">
+          Unable to load page {page}: {error}
+        </div>
+      )}
+
+      <div className={`product-grid${loading ? ' is-loading' : ''}`} aria-busy={loading}>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
+
+      {loading && pagination && (
+        <div className="page-loading" role="status">
+          Loading page {page}…
+        </div>
+      )}
+
+      <Pagination pagination={pagination} onPageChange={setPage} />
     </div>
   );
 }
